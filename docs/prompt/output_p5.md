@@ -19,7 +19,7 @@ Implementar o tratamento robusto de estados (Carregando, Vazio, Erro e Sucesso) 
 Nesta etapa, centralizei a lógica de estado da tela principal em um ViewModel dedicado, seguindo o padrão recomendado pelo Google para Jetpack Compose.
 
 ### Arquivos Criados
-1. `app/src/main/java/br/edu/ifpe/hayantelecom/ui/features/home/HomeUiState.kt`
+1. `app/src/main/java/br/edu/ifpe/hayantelecom/ui/features/home/UiState.kt`
    - **O que faz:** Define a estrutura de dados para os 4 estados da tela.
    - **Por que existe:** Para permitir que a UI reaja de forma atômica e previsível a diferentes cenários de dados.
    - **O que quebraria:** A `HomeScreen` não teria uma forma padronizada de tratar erros ou estados vazios.

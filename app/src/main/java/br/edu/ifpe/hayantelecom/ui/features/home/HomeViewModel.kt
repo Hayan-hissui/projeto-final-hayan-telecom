@@ -20,8 +20,8 @@ import java.io.IOException
 
 class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Carregando)
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<UiState>(UiState.Carregando)
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     init {
         carregar()
@@ -29,22 +29,33 @@ class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
 
     fun carregar() {
         viewModelScope.launch {
-            _uiState.value = HomeUiState.Carregando
+            _uiState.value = UiState.Carregando
 
             try {
-                // Sincroniza dados remotos antes de observar os fluxos locais
-                repository.sincronizarCobrancasRemotas()
+                // Tenta sincronizar. Se falhar, o Result captura a exceção.
+                val result = repository.sincronizarCobrancasRemotas()
+                
+                if (result.isFailure) {
+                    val exception = result.exceptionOrNull()
+                    if (exception is IOException) {
+                        _uiState.value = UiState.Erro("Erro de conexão. Verifique sua internet.")
+                        return@launch
+                    } else {
+                        _uiState.value = UiState.Erro("Não foi possível carregar os dados do servidor.")
+                        return@launch
+                    }
+                }
 
-                // Combina os fluxos do repositório para formar o estado da Home
+                // Se a sincronização (ou tentativa) passou, observamos o banco local (SSOT)
                 combine(
                     repository.clienteFlow,
                     repository.planoFlow,
                     repository.cobrancaPendenteFlow
                 ) { cliente, plano, cobrancaPendente ->
                     if (cliente == null) {
-                        HomeUiState.Vazio
+                        UiState.Vazio
                     } else {
-                        HomeUiState.Sucesso(
+                        UiState.Sucesso(
                             cliente = cliente,
                             plano = plano,
                             cobrancaPendente = cobrancaPendente
@@ -54,10 +65,8 @@ class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
                     _uiState.value = state
                 }
 
-            } catch (e: IOException) {
-                _uiState.value = HomeUiState.Erro("Erro de conexão. Verifique sua internet.")
             } catch (e: Exception) {
-                _uiState.value = HomeUiState.Erro("Ocorreu um erro inesperado ao carregar os dados.")
+                _uiState.value = UiState.Erro("Erro ao processar dados. Tente novamente.")
             }
         }
     }
