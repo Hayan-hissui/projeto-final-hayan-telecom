@@ -59,7 +59,7 @@ fun EmptyState(modifier: Modifier = Modifier) {
 
 @Composable
 fun ErrorState(
-    mensagem: String,
+    @androidx.annotation.StringRes messageResId: Int,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -69,7 +69,7 @@ fun ErrorState(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = mensagem,
+                text = stringResource(id = messageResId),
                 textAlign = TextAlign.Center,
                 color = TextPrimary,
                 fontSize = 16.sp,

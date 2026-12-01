@@ -58,7 +58,7 @@ fun HomeScreen(
         }
         is UiState.Erro -> {
             ErrorState(
-                mensagem = state.mensagem,
+                messageResId = state.messageResId,
                 onRetry = onRetry
             )
         }
