@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import br.edu.ifpe.hayantelecom.data.local.AppDatabase
 import br.edu.ifpe.hayantelecom.data.repository.HayanRepository
+import br.edu.ifpe.hayantelecom.ui.features.home.HomeViewModel
 import br.edu.ifpe.hayantelecom.ui.navigation.NavGraph
 import br.edu.ifpe.hayantelecom.ui.theme.HayanTelecomTheme
 import kotlinx.coroutines.launch
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
 
         val database = AppDatabase.getDatabase(applicationContext)
         val repository = HayanRepository(database)
+        val homeViewModel = HomeViewModel(repository)
 
         lifecycleScope.launch {
             repository.popularDadosIniciaisSeNecessario()
@@ -36,7 +38,8 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 NavGraph(
                     navController = navController,
-                    repository = repository
+                    repository = repository,
+                    homeViewModel = homeViewModel
                 )
             }
         }
