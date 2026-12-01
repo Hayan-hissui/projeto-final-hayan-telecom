@@ -77,4 +77,17 @@ A utilização do `sealed interface` permitiu o uso do `when` exaustivo, garanti
 ## Etapa 3 — GABRIEL: Sabotagem e Validação
 **Responsável:** Gabriel Silva
 
-(Em andamento...)
+Nesta etapa final, validei a robustez da implementação através de testes de estresse e simulação de falhas.
+
+### Atividades Realizadas
+1. **Criação do Plano de Sabotagem:** Documentado em `docs/sabotagem.md`.
+2. **Validação de Erros:** Simulei falhas na API do Asaas e verifiquei que o aplicativo não "crasha", apresentando a mensagem de erro e o botão de recuperação.
+3. **Validação de Performance:** Verifiquei a fluidez da transição entre os estados de carregamento e sucesso.
+
+### Resultados dos Testes
+- **Resiliência:** O uso de `Result` no repositório combinado com `try-catch` no ViewModel garantiu que exceções de rede não interrompessem a execução do app.
+- **UX:** O feedback visual imediato (Loading) melhora a percepção de performance do usuário.
+- **Consistência:** A tela Home agora se comporta como uma máquina de estados finitos, eliminando comportamentos indefinidos.
+
+### Conclusão da P5
+A implementação atende a todos os requisitos da atividade, utilizando arquitetura MVVM, fluxos reativos com Kotlin Coroutines/Flow, e componentes de UI modernos com Jetpack Compose. O código está pronto para ser integrado à branch principal após revisão do PR.
