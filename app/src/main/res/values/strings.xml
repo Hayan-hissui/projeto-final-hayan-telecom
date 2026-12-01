@@ -1,3 +1,8 @@
 <resources>
-    <string name="app_name">hayantelecom</string>
+    <string name="app_name">Hayan Telecom</string>
+    <string name="home_loading">Carregando dados, por favor aguarde...</string>
+    <string name="home_empty">Não existem dados cadastrados para exibir no momento.</string>
+    <string name="home_error_connection">Erro de conexão. Verifique sua internet e tente novamente.</string>
+    <string name="home_error_generic">Ocorreu uma falha ao buscar os dados. Tente novamente mais tarde.</string>
+    <string name="home_retry">Tentar novamente</string>
 </resources>
