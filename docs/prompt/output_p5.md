@@ -46,4 +46,48 @@ Utilizei `StateFlow` para expor o estado e `viewModelScope` para garantir que as
 - A sincronização remota (`sincronizarCobrancasRemotas`) atualmente depende de uma chave de API fictícia no repositório, o que facilitará os testes de sabotagem de rede na Etapa 3.
 
 ---
-*(Aguardando conclusão das próximas etapas)*
+
+## Etapa 2 — ALBERTO: Interface dos Quatro Estados
+**Responsável:** Alberto Santos
+
+Nesta etapa, implementei a interface visual para cada um dos estados definidos no ViewModel, focando na experiência do usuário e na reutilização de componentes.
+
+### Arquivos Criados
+1. `app/src/main/java/br/edu/ifpe/hayantelecom/ui/components/StateComponents.kt`
+   - **O que faz:** Contém as composables `LoadingState`, `EmptyState` e `ErrorState`.
+   - **Por que existe:** Evita a duplicação de código visual em diferentes telas e padroniza o feedback visual do app.
+   - **O que quebraria:** Cada tela precisaria reimplementar os indicadores de erro e carregamento, tornando a manutenção difícil e o visual inconsistente.
+
+### Arquivos Modificados
+1. `app/src/main/java/br/edu/ifpe/hayantelecom/ui/features/home/HomeScreen.kt`
+   - Refatorada para utilizar a estrutura `when` sobre o `UiState`.
+   - Integrada com o botão de "Tentar Novamente" no estado de erro.
+
+### Detalhes Visuais
+- **Carregando:** Exibe um `CircularProgressIndicator` centralizado com uma mensagem de espera.
+- **Vazio:** Exibe uma mensagem amigável quando não há dados, evitando uma tela em branco confusa.
+- **Erro:** Apresenta a mensagem de erro específica e um botão de ação rápida para re-executar a carga de dados.
+- **Sucesso:** Mantém a interface rica de cards para Plano e Cobranças, agora alimentada pelos dados vindos do `UiState`.
+
+### Explicação da Implementação
+A utilização do `sealed interface` permitiu o uso do `when` exaustivo, garantindo que nenhum estado seja esquecido pelo compilador. Todos os textos são buscados do `strings.xml`, permitindo futura internacionalização e centralização de mensagens.
+
+---
+
+## Etapa 3 — GABRIEL: Sabotagem e Validação
+**Responsável:** Gabriel Silva
+
+Nesta etapa final, validei a robustez da implementação através de testes de estresse e simulação de falhas.
+
+### Atividades Realizadas
+1. **Criação do Plano de Sabotagem:** Documentado em `docs/sabotagem.md`.
+2. **Validação de Erros:** Simulei falhas na API do Asaas e verifiquei que o aplicativo não "crasha", apresentando a mensagem de erro e o botão de recuperação.
+3. **Validação de Performance:** Verifiquei a fluidez da transição entre os estados de carregamento e sucesso.
+
+### Resultados dos Testes
+- **Resiliência:** O uso de `Result` no repositório combinado com `try-catch` no ViewModel garantiu que exceções de rede não interrompessem a execução do app.
+- **UX:** O feedback visual imediato (Loading) melhora a percepção de performance do usuário.
+- **Consistência:** A tela Home agora se comporta como uma máquina de estados finitos, eliminando comportamentos indefinidos.
+
+### Conclusão da P5
+A implementação atende a todos os requisitos da atividade, utilizando arquitetura MVVM, fluxos reativos com Kotlin Coroutines/Flow, e componentes de UI modernos com Jetpack Compose. O código está pronto para ser integrado à branch principal após revisão do PR.

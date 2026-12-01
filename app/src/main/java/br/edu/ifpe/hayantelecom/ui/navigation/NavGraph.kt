@@ -28,6 +28,7 @@ import br.edu.ifpe.hayantelecom.ui.components.HayanTopBar
 import br.edu.ifpe.hayantelecom.ui.features.auth.CadastroScreen
 import br.edu.ifpe.hayantelecom.ui.features.auth.LoginScreen
 import br.edu.ifpe.hayantelecom.ui.features.home.HomeScreen
+import br.edu.ifpe.hayantelecom.ui.features.home.HomeViewModel
 import br.edu.ifpe.hayantelecom.ui.features.invoices.InvoiceDetailScreen
 import br.edu.ifpe.hayantelecom.ui.features.invoices.InvoicesScreen
 import br.edu.ifpe.hayantelecom.ui.features.plan.PlanScreen
@@ -37,10 +38,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun NavGraph(
     navController: NavHostController,
-    repository: HayanRepository
+    repository: HayanRepository,
+    homeViewModel: HomeViewModel
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    val homeUiState by homeViewModel.uiState.collectAsState()
 
     val cliente by repository.clienteFlow.collectAsState(initial = null)
     val plano by repository.planoFlow.collectAsState(initial = null)
@@ -48,13 +52,6 @@ fun NavGraph(
     val cobrancaPendente by repository.cobrancaPendenteFlow.collectAsState(initial = null)
 
     val coroutineScope = rememberCoroutineScope()
-
-    // Sincroniza dados remotos ao entrar na Home
-    androidx.compose.runtime.LaunchedEffect(currentRoute) {
-        if (currentRoute == NavTarget.Home.route) {
-            repository.sincronizarCobrancasRemotas()
-        }
-    }
 
     val showBottomBar = currentRoute in listOf(
         NavTarget.Home.route,
@@ -128,9 +125,8 @@ fun NavGraph(
 
             composable(NavTarget.Home.route) {
                 HomeScreen(
-                    cliente = cliente,
-                    plano = plano,
-                    cobrancaPendente = cobrancaPendente,
+                    state = homeUiState,
+                    onRetry = { homeViewModel.carregar() },
                     onVerBoletoClicked = { boletoId ->
                         navController.navigate(NavTarget.DetalheBoleto.createRoute(boletoId))
                     }

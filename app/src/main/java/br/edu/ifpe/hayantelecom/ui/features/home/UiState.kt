@@ -8,6 +8,7 @@
 
 package br.edu.ifpe.hayantelecom.ui.features.home
 
+import androidx.annotation.StringRes
 import br.edu.ifpe.hayantelecom.model.Cliente
 import br.edu.ifpe.hayantelecom.model.Cobranca
 import br.edu.ifpe.hayantelecom.model.Plano
@@ -15,7 +16,7 @@ import br.edu.ifpe.hayantelecom.model.Plano
 sealed interface UiState {
     data object Carregando : UiState
     data object Vazio : UiState
-    data class Erro(val mensagem: String) : UiState
+    data class Erro(@param:StringRes val messageResId: Int) : UiState
     data class Sucesso(
         val cliente: Cliente,
         val plano: Plano?,

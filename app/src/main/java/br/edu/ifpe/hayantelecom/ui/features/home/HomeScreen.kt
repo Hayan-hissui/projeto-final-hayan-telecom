@@ -1,8 +1,9 @@
 /*
  * Hayan Telecom - App Android
  * Arquivo: HomeScreen.kt
- * Responsável: Hayan / Interface, Navegação e Tela Principal
- * Descrição: Tela principal (Dashboard) apresentando o resumo do cliente, plano e situação da cobrança.
+ * Responsável: Alberto / Interface dos quatro estados
+ * Por que existe: Exibe a tela principal adaptando-se aos estados de Carregando, Vazio, Erro e Sucesso definidos no ViewModel.
+ * O que quebraria se fosse removido: A experiência do usuário seria degradada, pois não haveria feedback visual durante falhas ou carregamento, violando os requisitos da P5.
  */
 
 package br.edu.ifpe.hayantelecom.ui.features.home
@@ -32,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import br.edu.ifpe.hayantelecom.model.Cliente
 import br.edu.ifpe.hayantelecom.model.Cobranca
 import br.edu.ifpe.hayantelecom.model.Plano
+import br.edu.ifpe.hayantelecom.ui.components.EmptyState
+import br.edu.ifpe.hayantelecom.ui.components.ErrorState
+import br.edu.ifpe.hayantelecom.ui.components.LoadingState
 import br.edu.ifpe.hayantelecom.ui.components.StatusChip
 import br.edu.ifpe.hayantelecom.ui.theme.BluePrimary
 import br.edu.ifpe.hayantelecom.ui.theme.SurfaceWhite
@@ -41,7 +45,37 @@ import java.util.Locale
 
 @Composable
 fun HomeScreen(
-    cliente: Cliente?,
+    state: UiState,
+    onRetry: () -> Unit,
+    onVerBoletoClicked: (String) -> Unit
+) {
+    when (state) {
+        is UiState.Carregando -> {
+            LoadingState()
+        }
+        is UiState.Vazio -> {
+            EmptyState()
+        }
+        is UiState.Erro -> {
+            ErrorState(
+                messageResId = state.messageResId,
+                onRetry = onRetry
+            )
+        }
+        is UiState.Sucesso -> {
+            HomeContent(
+                cliente = state.cliente,
+                plano = state.plano,
+                cobrancaPendente = state.cobrancaPendente,
+                onVerBoletoClicked = onVerBoletoClicked
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeContent(
+    cliente: Cliente,
     plano: Plano?,
     cobrancaPendente: Cobranca?,
     onVerBoletoClicked: (String) -> Unit
@@ -54,13 +88,13 @@ fun HomeScreen(
     ) {
         // Saudação do Cliente
         Text(
-            text = "Olá, ${cliente?.nome ?: "Cliente"}",
+            text = "Olá, ${cliente.nome}",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary
         )
         Text(
-            text = "Código do cliente: ${cliente?.codigoCliente ?: "HT-001284"}",
+            text = "Código do cliente: ${cliente.codigoCliente}",
             fontSize = 14.sp,
             color = TextSecondary,
             modifier = Modifier.padding(bottom = 20.dp)
@@ -87,33 +121,35 @@ fun HomeScreen(
                         fontWeight = FontWeight.SemiBold,
                         color = TextSecondary
                     )
-                    StatusChip(status = plano?.status ?: "ATIVO")
+                    StatusChip(status = plano?.status ?: "INATIVO")
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = plano?.nome ?: "Hayan Fibra Ultra",
+                    text = plano?.nome ?: "Nenhum plano ativo",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = BluePrimary
                 )
 
-                Text(
-                    text = plano?.velocidade ?: "500 Mbps Download",
-                    fontSize = 14.sp,
-                    color = TextSecondary,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
+                if (plano != null) {
+                    Text(
+                        text = plano.velocidade,
+                        fontSize = 14.sp,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                Text(
-                    text = "Mensalidade: R$ ${String.format(Locale.getDefault(), "%.2f", plano?.valorMensalidade ?: 99.90)}",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
-                )
+                    Text(
+                        text = "Mensalidade: R$ ${String.format(Locale.getDefault(), "%.2f", plano.valorMensalidade)}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary
+                    )
+                }
             }
         }
 

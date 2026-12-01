@@ -10,7 +10,9 @@ package br.edu.ifpe.hayantelecom.ui.features.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.edu.ifpe.hayantelecom.R
 import br.edu.ifpe.hayantelecom.data.repository.HayanRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,25 +25,27 @@ class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
     private val _uiState = MutableStateFlow<UiState>(UiState.Carregando)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    private var carregarJob: Job? = null
+
     init {
         carregar()
     }
 
     fun carregar() {
-        viewModelScope.launch {
+        carregarJob?.cancel()
+        carregarJob = viewModelScope.launch {
             _uiState.value = UiState.Carregando
 
             try {
-                // Tenta sincronizar. Se falhar, o Result captura a exceção.
                 val result = repository.sincronizarCobrancasRemotas()
                 
                 if (result.isFailure) {
                     val exception = result.exceptionOrNull()
                     if (exception is IOException) {
-                        _uiState.value = UiState.Erro("Erro de conexão. Verifique sua internet.")
+                        _uiState.value = UiState.Erro(R.string.home_error_connection)
                         return@launch
                     } else {
-                        _uiState.value = UiState.Erro("Não foi possível carregar os dados do servidor.")
+                        _uiState.value = UiState.Erro(R.string.home_error_generic)
                         return@launch
                     }
                 }
@@ -66,7 +70,7 @@ class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
                 }
 
             } catch (e: Exception) {
-                _uiState.value = UiState.Erro("Erro ao processar dados. Tente novamente.")
+                _uiState.value = UiState.Erro(R.string.home_error_generic)
             }
         }
     }
