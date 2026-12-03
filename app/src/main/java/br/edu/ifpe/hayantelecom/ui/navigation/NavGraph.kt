@@ -97,6 +97,7 @@ fun NavGraph(
                         repository.autenticar(identifier, password)
                     },
                     onLoginSuccess = {
+                        homeViewModel.carregar()
                         navController.navigate(NavTarget.Home.route) {
                             popUpTo(NavTarget.Login.route) { inclusive = true }
                         }
@@ -113,6 +114,7 @@ fun NavGraph(
                         repository.insertCliente(novoCliente)
                     },
                     onCadastroSuccess = {
+                        homeViewModel.carregar()
                         navController.navigate(NavTarget.Home.route) {
                             popUpTo(NavTarget.Cadastro.route) { inclusive = true }
                         }
@@ -172,6 +174,7 @@ fun NavGraph(
                 ProfileScreen(
                     cliente = cliente,
                     onLogoutClicked = {
+                        repository.logout()
                         navController.navigate(NavTarget.Login.route) {
                             popUpTo(0) { inclusive = true }
                         }

@@ -30,6 +30,9 @@ interface CobrancaDao {
     @Query("SELECT * FROM cobrancas WHERE status = 'EM_ABERTO' LIMIT 1")
     fun getCobrancaPendente(): Flow<Cobranca?>
 
+    @Query("SELECT * FROM cobrancas WHERE clienteId = :clienteId AND status = 'EM_ABERTO' LIMIT 1")
+    fun getCobrancaPendenteByCliente(clienteId: String): Flow<Cobranca?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCobrancas(cobrancas: List<Cobranca>)
 
