@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
 
@@ -36,21 +35,17 @@ class HomeViewModel(private val repository: HayanRepository) : ViewModel() {
         carregarJob = viewModelScope.launch {
             _uiState.value = UiState.Carregando
 
-            try {
-                val result = repository.sincronizarCobrancasRemotas()
-                
-                if (result.isFailure) {
-                    val exception = result.exceptionOrNull()
-                    if (exception is IOException) {
-                        _uiState.value = UiState.Erro(R.string.home_error_connection)
-                        return@launch
-                    } else {
-                        _uiState.value = UiState.Erro(R.string.home_error_generic)
-                        return@launch
-                    }
+            // Tenta sincronizar cobranças da API em segundo plano (sem bloquear o banco local)
+            launch {
+                try {
+                    repository.sincronizarCobrancasRemotas()
+                } catch (_: Exception) {
+                    // Ignora falhas de rede para usar os dados do Room local (Offline-First)
                 }
+            }
 
-                // Se a sincronização (ou tentativa) passou, observamos o banco local (SSOT)
+            try {
+                // Observa o banco de dados local do Room (Single Source of Truth)
                 combine(
                     repository.clienteFlow,
                     repository.planoFlow,

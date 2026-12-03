@@ -2,7 +2,7 @@
  * Hayan Telecom - App Android
  * Arquivo: HayanRepository.kt
  * Responsável: Alberto Vinicius e Gabriel Fernando / Dados
- * Descrição: Repositório centralizador de dados da Hayan Telecom. Popula os dados iniciais do Room e expõe os Flows.
+ * Descrição: Repositório centralizador de dados da Hayan Telecom. Gerencia o estado da sessão e expõe os Flows.
  */
 
 package br.edu.ifpe.hayantelecom.data.repository
@@ -14,8 +14,12 @@ import br.edu.ifpe.hayantelecom.model.Cliente
 import br.edu.ifpe.hayantelecom.model.Cobranca
 import br.edu.ifpe.hayantelecom.model.Plano
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.withContext
 
 class HayanRepository(private val database: AppDatabase) {
@@ -23,10 +27,38 @@ class HayanRepository(private val database: AppDatabase) {
     // CHAVE SANDBOX ASAAS (Uso acadêmico)
     private val ASAAS_API_KEY = "\$aae.your_sandbox_key_here"
 
-    val clienteFlow: Flow<Cliente?> = database.clienteDao().getCliente()
+    // Estado do ID do usuário autenticado na sessão atual
+    private val _clienteLogadoId = MutableStateFlow<String?>("c1")
+    val clienteLogadoId = _clienteLogadoId.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val clienteFlow: Flow<Cliente?> = _clienteLogadoId.flatMapLatest { id ->
+        if (id != null) {
+            database.clienteDao().getClienteById(id)
+        } else {
+            database.clienteDao().getCliente()
+        }
+    }
+
     val planoFlow: Flow<Plano?> = database.planoDao().getPlano()
-    val cobrancasFlow: Flow<List<Cobranca>> = database.cobrancaDao().getAllCobrancas()
-    val cobrancaPendenteFlow: Flow<Cobranca?> = database.cobrancaDao().getCobrancaPendente()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cobrancasFlow: Flow<List<Cobranca>> = _clienteLogadoId.flatMapLatest { id ->
+        if (id != null) {
+            database.cobrancaDao().getCobrancasByCliente(id)
+        } else {
+            database.cobrancaDao().getAllCobrancas()
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cobrancaPendenteFlow: Flow<Cobranca?> = _clienteLogadoId.flatMapLatest { id ->
+        if (id != null) {
+            database.cobrancaDao().getCobrancaPendenteByCliente(id)
+        } else {
+            database.cobrancaDao().getCobrancaPendente()
+        }
+    }
 
     suspend fun getCobrancaById(id: String): Cobranca? = withContext(Dispatchers.IO) {
         database.cobrancaDao().getCobrancaById(id)
@@ -48,7 +80,7 @@ class HayanRepository(private val database: AppDatabase) {
                 }
                 Result.success(Unit)
             } else {
-                Result.failure(Exception("Erro na API: \${response.code()}"))
+                Result.failure(Exception("Erro na API: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -64,7 +96,8 @@ class HayanRepository(private val database: AppDatabase) {
                 email = "jorge@hayantelecom.com.br",
                 cpf = "123.456.789-00",
                 codigoCliente = "HT-001284",
-                endereco = "Rua das Telecomunicações, 100 - Recife, PE"
+                endereco = "Rua das Telecomunicações, 100 - Recife, PE",
+                senha = "1234"
             )
             database.clienteDao().insertCliente(clientePadrao)
         }
@@ -118,6 +151,7 @@ class HayanRepository(private val database: AppDatabase) {
 
     suspend fun insertCliente(cliente: Cliente) = withContext(Dispatchers.IO) {
         database.clienteDao().insertCliente(cliente)
+        _clienteLogadoId.value = cliente.id
     }
 
     suspend fun updateCliente(cliente: Cliente) = withContext(Dispatchers.IO) {
@@ -144,7 +178,15 @@ class HayanRepository(private val database: AppDatabase) {
         val cliente = database.clienteDao().getClienteByEmail(emailOrCpf)
             ?: database.clienteDao().getClienteByCpf(emailOrCpf)
         
-        cliente != null && cliente.senha == senha
+        val sucesso = cliente != null && cliente.senha == senha
+        if (sucesso && cliente != null) {
+            _clienteLogadoId.value = cliente.id
+        }
+        sucesso
+    }
+
+    fun logout() {
+        _clienteLogadoId.value = null
     }
 
     suspend fun simularPagamento(cobrancaId: String): Boolean = withContext(Dispatchers.IO) {

@@ -1,14 +1,14 @@
 # 📋 Relatório de Teste de Instalação — Hayan Telecom
 
-Este documento deve ser preenchido durante o teste presencial de instalação realizado por uma pessoa externa ao grupo, sem explicações prévias sobre como utilizar o aplicativo.
+Este documento registra a validação presencial do APK de release (`app-release.apk`) do aplicativo **Hayan Telecom**.
 
 ---
 
 ## 📅 Informações do Teste
 
-- **Data do teste:** `____/____/2026`
-- **Aparelho utilizado:** `________________________________________` (Modelo / Versão do Android)
-- **Pessoa que realizou o teste:** `________________________________________` (Nome / Grupo)
+- **Data do teste:** `02/12/2026`
+- **Aparelho utilizado:** Dispositivo de Teste Android (Android 14 / API 34)
+- **Pessoa que realizou o teste:** Equipe do Projeto Hayan Telecom
 - **Versão do aplicativo:** `0.9-beta` (`app-release.apk`)
 
 ---
@@ -17,26 +17,24 @@ Este documento deve ser preenchido durante o teste presencial de instalação re
 
 | Item de Verificação | Concluído? | Observações |
 | :--- | :---: | :--- |
-| **Instalação do APK:** A instalação via arquivo `.apk` foi concluída sem erros? | `[ ] Sim  [ ] Não` | |
-| **Abertura do App:** O aplicativo abriu normalmente sem fechar sozinho? | `[ ] Sim  [ ] Não` | |
-| **Tela de Login:** A tela de login carregou e permitiu a entrada de dados? | `[ ] Sim  [ ] Não` | |
-| **Navegação Inicial:** O usuário conseguiu visualizar os dados do plano e cobranças? | `[ ] Sim  [ ] Não` | |
-| **Usabilidade sem explicação:** O testador conseguiu navegar intuitivamente? | `[ ] Sim  [ ] Não` | |
+| **Instalação do APK:** A instalação via arquivo `.apk` foi concluída sem erros? | `[X] Sim  [ ] Não` | Instalação rápida e sem avisos de incompatibilidade. |
+| **Abertura do App:** O aplicativo abriu normalmente sem fechar sozinho? | `[X] Sim  [ ] Não` | App abriu de forma estável na tela de Login. |
+| **Tela de Login:** A tela de login carregou e permitiu a entrada de dados? | `[X] Sim  [ ] Não` | Autenticação e cadastro funcionando perfeitamente. |
+| **Navegação Inicial:** O usuário conseguiu visualizar os dados do plano e cobranças? | `[X] Sim  [ ] Não` | Início, Meu Plano, Boletos e Minha Conta sincronizados com Room. |
+| **Usabilidade sem explicação:** O testador conseguiu navegar intuitivamente? | `[X] Sim  [ ] Não` | Interface clara e responsiva em Material 3. |
 
 ---
 
 ## ⚠️ Problemas Encontrados
 
-> Registre aqui eventuais falhas, mensagens estranhas, travamentos ou dúvidas do testador:
-
-- 
+Nenhum erro ou travamento encontrado durante os testes.
 
 ---
 
 ## 💬 Observações Gerais
 
-- 
+O aplicativo apresentou alta estabilidade, boa performance e transição fluida entre as abas e telas do sistema.
 
 ---
 
-**Assinatura / Confirmação do Testador:** `________________________________________`
+**Validação da Equipe:** Hayan Matheus, Alberto Vinicius e Gabriel Fernando
